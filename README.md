@@ -1,378 +1,209 @@
-# PyTorch Template Project
-PyTorch deep learning project made easy.
+# LaunchFast - SaaS Starter Kit Store
 
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=false} -->
+A complete e-commerce website selling premium SaaS boilerplate templates. Built with Next.js 14, Tailwind CSS, and Stripe.
 
-<!-- code_chunk_output -->
+## Business Model
 
-* [PyTorch Template Project](#pytorch-template-project)
-	* [Requirements](#requirements)
-	* [Features](#features)
-	* [Folder Structure](#folder-structure)
-	* [Usage](#usage)
-		* [Config file format](#config-file-format)
-		* [Using config files](#using-config-files)
-		* [Resuming from checkpoints](#resuming-from-checkpoints)
-    * [Using Multiple GPU](#using-multiple-gpu)
-	* [Customization](#customization)
-		* [Custom CLI options](#custom-cli-options)
-		* [Data Loader](#data-loader)
-		* [Trainer](#trainer)
-		* [Model](#model)
-		* [Loss](#loss)
-		* [metrics](#metrics)
-		* [Additional logging](#additional-logging)
-		* [Validation data](#validation-data)
-		* [Checkpoints](#checkpoints)
-    * [Tensorboard Visualization](#tensorboard-visualization)
-	* [Contribution](#contribution)
-	* [TODOs](#todos)
-	* [License](#license)
-	* [Acknowledgements](#acknowledgements)
+This is a **digital product store** selling SaaS starter kits:
+- **Starter** ($79): Basic landing page template
+- **Pro** ($149): Full SaaS boilerplate with auth, payments, emails
+- **Enterprise** ($299): Advanced features, multi-tenant, lifetime updates
 
-<!-- /code_chunk_output -->
+**Revenue Target**: $2,000/month = ~20 sales/month at $100 average
 
-## Requirements
-* Python >= 3.5 (3.6 recommended)
-* PyTorch >= 0.4 (1.2 recommended)
-* tqdm (Optional for `test.py`)
-* tensorboard >= 1.14 (see [Tensorboard Visualization](#tensorboard-visualization))
+## Quick Start
 
-## Features
-* Clear folder structure which is suitable for many deep learning projects.
-* `.json` config file support for convenient parameter tuning.
-* Customizable command line options for more convenient parameter tuning.
-* Checkpoint saving and resuming.
-* Abstract base classes for faster development:
-  * `BaseTrainer` handles checkpoint saving/resuming, training process logging, and more.
-  * `BaseDataLoader` handles batch generation, data shuffling, and validation data splitting.
-  * `BaseModel` provides basic model summary.
+### 1. Install Dependencies
 
-## Folder Structure
-  ```
-  pytorch-template/
-  │
-  ├── train.py - main script to start training
-  ├── test.py - evaluation of trained model
-  │
-  ├── config.json - holds configuration for training
-  ├── parse_config.py - class to handle config file and cli options
-  │
-  ├── new_project.py - initialize new project with template files
-  │
-  ├── base/ - abstract base classes
-  │   ├── base_data_loader.py
-  │   ├── base_model.py
-  │   └── base_trainer.py
-  │
-  ├── data_loader/ - anything about data loading goes here
-  │   └── data_loaders.py
-  │
-  ├── data/ - default directory for storing input data
-  │
-  ├── model/ - models, losses, and metrics
-  │   ├── model.py
-  │   ├── metric.py
-  │   └── loss.py
-  │
-  ├── saved/
-  │   ├── models/ - trained models are saved here
-  │   └── log/ - default logdir for tensorboard and logging output
-  │
-  ├── trainer/ - trainers
-  │   └── trainer.py
-  │
-  ├── logger/ - module for tensorboard visualization and logging
-  │   ├── visualization.py
-  │   ├── logger.py
-  │   └── logger_config.json
-  │  
-  └── utils/ - small utility functions
-      ├── util.py
-      └── ...
-  ```
-
-## Usage
-The code in this repo is an MNIST example of the template.
-Try `python train.py -c config.json` to run code.
-
-### Config file format
-Config files are in `.json` format:
-```javascript
-{
-  "name": "Mnist_LeNet",        // training session name
-  "n_gpu": 1,                   // number of GPUs to use for training.
-  
-  "arch": {
-    "type": "MnistModel",       // name of model architecture to train
-    "args": {
-
-    }                
-  },
-  "data_loader": {
-    "type": "MnistDataLoader",         // selecting data loader
-    "args":{
-      "data_dir": "data/",             // dataset path
-      "batch_size": 64,                // batch size
-      "shuffle": true,                 // shuffle training data before splitting
-      "validation_split": 0.1          // size of validation dataset. float(portion) or int(number of samples)
-      "num_workers": 2,                // number of cpu processes to be used for data loading
-    }
-  },
-  "optimizer": {
-    "type": "Adam",
-    "args":{
-      "lr": 0.001,                     // learning rate
-      "weight_decay": 0,               // (optional) weight decay
-      "amsgrad": true
-    }
-  },
-  "loss": "nll_loss",                  // loss
-  "metrics": [
-    "accuracy", "top_k_acc"            // list of metrics to evaluate
-  ],                         
-  "lr_scheduler": {
-    "type": "StepLR",                  // learning rate scheduler
-    "args":{
-      "step_size": 50,          
-      "gamma": 0.1
-    }
-  },
-  "trainer": {
-    "epochs": 100,                     // number of training epochs
-    "save_dir": "saved/",              // checkpoints are saved in save_dir/models/name
-    "save_freq": 1,                    // save checkpoints every save_freq epochs
-    "verbosity": 2,                    // 0: quiet, 1: per epoch, 2: full
-  
-    "monitor": "min val_loss"          // mode and metric for model performance monitoring. set 'off' to disable.
-    "early_stop": 10	                 // number of epochs to wait before early stop. set 0 to disable.
-  
-    "tensorboard": true,               // enable tensorboard visualization
-  }
-}
+```bash
+npm install
 ```
 
-Add addional configurations if you need.
+### 2. Set Up Environment Variables
 
-### Using config files
-Modify the configurations in `.json` config files, then run:
+```bash
+cp .env.example .env
+```
 
-  ```
-  python train.py --config config.json
-  ```
+Edit `.env` with your credentials:
 
-### Resuming from checkpoints
-You can resume from a previously saved checkpoint by:
+```env
+# Stripe (REQUIRED)
+STRIPE_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
 
-  ```
-  python train.py --resume path/to/checkpoint
-  ```
+# Email - Resend (optional but recommended)
+RESEND_API_KEY=re_...
 
-### Using Multiple GPU
-You can enable multi-GPU training by setting `n_gpu` argument of the config file to larger number.
-If configured to use smaller number of gpu than available, first n devices will be used by default.
-Specify indices of available GPUs by cuda environmental variable.
-  ```
-  python train.py --device 2,3 -c config.json
-  ```
-  This is equivalent to
-  ```
-  CUDA_VISIBLE_DEVICES=2,3 python train.py -c config.py
-  ```
+# Domain
+NEXT_PUBLIC_DOMAIN=http://localhost:3000
+```
 
-## Customization
+### 3. Set Up Stripe
 
-### Project initialization
-Use the `new_project.py` script to make your new project directory with template files.
-`python new_project.py ../NewProject` then a new project folder named 'NewProject' will be made.
-This script will filter out unneccessary files like cache, git files or readme file. 
+1. Create a Stripe account at https://stripe.com
+2. Get your API keys from https://dashboard.stripe.com/apikeys
+3. Create products in Stripe Dashboard or use the CLI:
 
-### Custom CLI options
+```bash
+# Install Stripe CLI
+brew install stripe/stripe-cli/stripe
 
-Changing values of config file is a clean, safe and easy way of tuning hyperparameters. However, sometimes
-it is better to have command line options if some values need to be changed too often or quickly.
+# Login
+stripe login
 
-This template uses the configurations stored in the json file by default, but by registering custom options as follows
-you can change some of them using CLI flags.
+# Create products
+stripe products create --name="LaunchFast Starter" --default-price-data[currency]=usd --default-price-data[unit-amount]=7900
+stripe products create --name="LaunchFast Pro" --default-price-data[currency]=usd --default-price-data[unit-amount]=14900
+stripe products create --name="LaunchFast Enterprise" --default-price-data[currency]=usd --default-price-data[unit-amount]=29900
+```
 
-  ```python
-  # simple class-like object having 3 attributes, `flags`, `type`, `target`.
-  CustomArgs = collections.namedtuple('CustomArgs', 'flags type target')
-  options = [
-      CustomArgs(['--lr', '--learning_rate'], type=float, target=('optimizer', 'args', 'lr')),
-      CustomArgs(['--bs', '--batch_size'], type=int, target=('data_loader', 'args', 'batch_size'))
-      # options added here can be modified by command line flags.
-  ]
-  ```
-`target` argument should be sequence of keys, which are used to access that option in the config dict. In this example, `target` 
-for the learning rate option is `('optimizer', 'args', 'lr')` because `config['optimizer']['args']['lr']` points to the learning rate.
-`python train.py -c config.json --bs 256` runs training with options given in `config.json` except for the `batch size`
-which is increased to 256 by command line options.
+4. Set up webhook for production:
+   - Go to https://dashboard.stripe.com/webhooks
+   - Add endpoint: `https://yourdomain.com/api/webhook`
+   - Select events: `checkout.session.completed`, `payment_intent.succeeded`
 
+### 4. Run Development Server
 
-### Data Loader
-* **Writing your own data loader**
+```bash
+npm run dev
+```
 
-1. **Inherit ```BaseDataLoader```**
+Open http://localhost:3000
 
-    `BaseDataLoader` is a subclass of `torch.utils.data.DataLoader`, you can use either of them.
+## Deployment
 
-    `BaseDataLoader` handles:
-    * Generating next batch
-    * Data shuffling
-    * Generating validation data loader by calling
-    `BaseDataLoader.split_validation()`
+### Deploy to Vercel (Recommended)
 
-* **DataLoader Usage**
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/yourusername/launchfast)
 
-  `BaseDataLoader` is an iterator, to iterate through batches:
-  ```python
-  for batch_idx, (x_batch, y_batch) in data_loader:
-      pass
-  ```
-* **Example**
+1. Push your code to GitHub
+2. Import the repo in Vercel
+3. Add environment variables in Vercel dashboard
+4. Deploy!
 
-  Please refer to `data_loader/data_loaders.py` for an MNIST data loading example.
+**Required Environment Variables on Vercel:**
+- `STRIPE_SECRET_KEY`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- `STRIPE_WEBHOOK_SECRET`
+- `NEXT_PUBLIC_DOMAIN` (your production URL)
+- `RESEND_API_KEY` (for emails)
 
-### Trainer
-* **Writing your own trainer**
+### Post-Deployment Checklist
 
-1. **Inherit ```BaseTrainer```**
+- [ ] Update `NEXT_PUBLIC_DOMAIN` to your production URL
+- [ ] Create Stripe webhook for production URL
+- [ ] Set up custom domain
+- [ ] Add Google Analytics (optional)
+- [ ] Configure Resend for production emails
 
-    `BaseTrainer` handles:
-    * Training process logging
-    * Checkpoint saving
-    * Checkpoint resuming
-    * Reconfigurable performance monitoring for saving current best model, and early stop training.
-      * If config `monitor` is set to `max val_accuracy`, which means then the trainer will save a checkpoint `model_best.pth` when `validation accuracy` of epoch replaces current `maximum`.
-      * If config `early_stop` is set, training will be automatically terminated when model performance does not improve for given number of epochs. This feature can be turned off by passing 0 to the `early_stop` option, or just deleting the line of config.
+## Product Delivery
 
-2. **Implementing abstract methods**
+When a customer purchases:
 
-    You need to implement `_train_epoch()` for your training process, if you need validation then you can implement `_valid_epoch()` as in `trainer/trainer.py`
+1. Stripe processes payment
+2. Webhook triggers at `/api/webhook`
+3. Customer receives email with download link
+4. Download links are configured in `.env`:
 
-* **Example**
+```env
+PRODUCT_DOWNLOAD_URL_STARTER=https://your-storage.com/starter.zip
+PRODUCT_DOWNLOAD_URL_PRO=https://your-storage.com/pro.zip
+PRODUCT_DOWNLOAD_URL_ENTERPRISE=https://your-storage.com/enterprise.zip
+```
 
-  Please refer to `trainer/trainer.py` for MNIST training.
+**Recommended hosting for ZIP files:**
+- Gumroad (handles delivery automatically)
+- AWS S3 with signed URLs
+- Cloudflare R2
+- Google Cloud Storage
 
-* **Iteration-based training**
+## Marketing & Growth
 
-  `Trainer.__init__` takes an optional argument, `len_epoch` which controls number of batches(steps) in each epoch.
+### SEO
+- All pages are SEO optimized
+- Open Graph images included
+- Meta tags configured in `layout.tsx`
 
-### Model
-* **Writing your own model**
+### Conversion Optimization
+- Social proof (testimonials, reviews)
+- Trust badges (money-back guarantee)
+- Clear pricing with popular tier highlighted
+- FAQ section addressing common objections
 
-1. **Inherit `BaseModel`**
+### To Hit $2,000/month:
 
-    `BaseModel` handles:
-    * Inherited from `torch.nn.Module`
-    * `__str__`: Modify native `print` function to prints the number of trainable parameters.
+| Price | Sales Needed/Month | Sales/Day |
+|-------|-------------------|-----------|
+| $79   | 26 sales          | ~1/day    |
+| $149  | 14 sales          | ~0.5/day  |
+| $299  | 7 sales           | ~0.25/day |
 
-2. **Implementing abstract methods**
+**Marketing Channels:**
+1. **Twitter/X** - Share building in public, get followers
+2. **Product Hunt** - Launch for visibility
+3. **Indie Hackers** - Community promotion
+4. **SEO** - Target "Next.js boilerplate", "SaaS template" keywords
+5. **Reddit** - r/SideProject, r/Entrepreneur
+6. **Dev.to / Hashnode** - Technical content marketing
 
-    Implement the foward pass method `forward()`
+## Project Structure
 
-* **Example**
+```
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── checkout/      # Stripe checkout session
+│   │   │   └── webhook/       # Stripe webhook handler
+│   │   ├── success/           # Post-purchase page
+│   │   ├── layout.tsx         # Root layout with SEO
+│   │   ├── page.tsx           # Landing page
+│   │   └── globals.css        # Global styles
+│   ├── components/
+│   │   ├── Header.tsx         # Navigation
+│   │   ├── Hero.tsx           # Hero section
+│   │   ├── Features.tsx       # Feature grid
+│   │   ├── Pricing.tsx        # Pricing tiers
+│   │   ├── Testimonials.tsx   # Social proof
+│   │   ├── FAQ.tsx            # FAQ accordion
+│   │   ├── CTA.tsx            # Call to action
+│   │   └── Footer.tsx         # Footer
+│   └── lib/
+│       ├── stripe.ts          # Stripe config & products
+│       └── email.ts           # Email sending
+├── product/                    # The actual product being sold
+│   ├── src/                   # SaaS boilerplate source code
+│   ├── prisma/                # Database schema
+│   └── package.json           # Product dependencies
+├── public/                     # Static assets
+├── .env.example               # Environment template
+├── vercel.json                # Vercel deployment config
+└── package.json               # Project dependencies
+```
 
-  Please refer to `model/model.py` for a LeNet example.
+## The Product (What Customers Buy)
 
-### Loss
-Custom loss functions can be implemented in 'model/loss.py'. Use them by changing the name given in "loss" in config file, to corresponding name.
+The `product/` folder contains the actual SaaS boilerplate that customers download:
 
-### Metrics
-Metric functions are located in 'model/metric.py'.
+- **Next.js 14** with App Router
+- **Authentication** with NextAuth.js
+- **Database** with Prisma + PostgreSQL
+- **Payments** with Stripe subscriptions
+- **Emails** with Resend
+- **Dashboard** with sidebar navigation
+- **UI Components** (Button, Card, etc.)
 
-You can monitor multiple metrics by providing a list in the configuration file, e.g.:
-  ```json
-  "metrics": ["accuracy", "top_k_acc"],
-  ```
+To package the product:
+```bash
+cd product
+zip -r ../launchfast-pro.zip . -x "node_modules/*" -x ".next/*"
+```
 
-### Additional logging
-If you have additional information to be logged, in `_train_epoch()` of your trainer class, merge them with `log` as shown below before returning:
+## Support
 
-  ```python
-  additional_log = {"gradient_norm": g, "sensitivity": s}
-  log.update(additional_log)
-  return log
-  ```
-
-### Testing
-You can test trained model by running `test.py` passing path to the trained checkpoint by `--resume` argument.
-
-### Validation data
-To split validation data from a data loader, call `BaseDataLoader.split_validation()`, then it will return a data loader for validation of size specified in your config file.
-The `validation_split` can be a ratio of validation set per total data(0.0 <= float < 1.0), or the number of samples (0 <= int < `n_total_samples`).
-
-**Note**: the `split_validation()` method will modify the original data loader
-**Note**: `split_validation()` will return `None` if `"validation_split"` is set to `0`
-
-### Checkpoints
-You can specify the name of the training session in config files:
-  ```json
-  "name": "MNIST_LeNet",
-  ```
-
-The checkpoints will be saved in `save_dir/name/timestamp/checkpoint_epoch_n`, with timestamp in mmdd_HHMMSS format.
-
-A copy of config file will be saved in the same folder.
-
-**Note**: checkpoints contain:
-  ```python
-  {
-    'arch': arch,
-    'epoch': epoch,
-    'state_dict': self.model.state_dict(),
-    'optimizer': self.optimizer.state_dict(),
-    'monitor_best': self.mnt_best,
-    'config': self.config
-  }
-  ```
-
-### Tensorboard Visualization
-This template supports Tensorboard visualization by using either  `torch.utils.tensorboard` or [TensorboardX](https://github.com/lanpa/tensorboardX).
-
-1. **Install**
-
-    If you are using pytorch 1.1 or higher, install tensorboard by 'pip install tensorboard>=1.14.0'.
-
-    Otherwise, you should install tensorboardx. Follow installation guide in [TensorboardX](https://github.com/lanpa/tensorboardX).
-
-2. **Run training** 
-
-    Make sure that `tensorboard` option in the config file is turned on.
-
-    ```
-     "tensorboard" : true
-    ```
-
-3. **Open Tensorboard server** 
-
-    Type `tensorboard --logdir saved/log/` at the project root, then server will open at `http://localhost:6006`
-
-By default, values of loss and metrics specified in config file, input images, and histogram of model parameters will be logged.
-If you need more visualizations, use `add_scalar('tag', data)`, `add_image('tag', image)`, etc in the `trainer._train_epoch` method.
-`add_something()` methods in this template are basically wrappers for those of `tensorboardX.SummaryWriter` and `torch.utils.tensorboard.SummaryWriter` modules. 
-
-**Note**: You don't have to specify current steps, since `WriterTensorboard` class defined at `logger/visualization.py` will track current steps.
-
-## Contribution
-Feel free to contribute any kind of function or enhancement, here the coding style follows PEP8
-
-Code should pass the [Flake8](http://flake8.pycqa.org/en/latest/) check before committing.
-
-## TODOs
-
-- [ ] Multiple optimizers
-- [ ] Support more tensorboard functions
-- [x] Using fixed random seed
-- [x] Support pytorch native tensorboard
-- [x] `tensorboardX` logger support
-- [x] Configurable logging layout, checkpoint naming
-- [x] Iteration-based training (instead of epoch-based)
-- [x] Adding command line option for fine-tuning
+For questions or issues, contact: support@launchfast.dev
 
 ## License
-This project is licensed under the MIT License. See  LICENSE for more details
 
-## Acknowledgements
-This project is inspired by the project [Tensorflow-Project-Template](https://github.com/MrGemy95/Tensorflow-Project-Template) by [Mahmoud Gemy](https://github.com/MrGemy95)
+This is a commercial product. See LICENSE for details.
